@@ -1,0 +1,191 @@
+<div class="courses-container">
+    <h1>Наши курсы по маникюру</h1>
+    
+    <div class="filters-panel">
+        <div class="filter-group">
+            <label>🔍 Поиск:</label>
+            <input type="text" 
+                   [(ngModel)]="searchText" 
+                   (input)="onSearchChange()"
+                   placeholder="Название курса...">
+        </div>
+        
+        <div class="filter-group">
+            <label>📚 Категория:</label>
+            <select [(ngModel)]="selectedCategory" (change)="onCategoryChange()">
+                <option *ngFor="let category of categories" [value]="category">
+                    {{ category === 'all' ? 'Все категории' : 
+                       (category === 'basic' ? 'Базовые' : 
+                        category === 'professional' ? 'Профессиональные' : 
+                        category === 'design' ? 'Дизайн' : 
+                        category === 'business' ? 'Бизнес' : 
+                        category === 'special' ? 'Специальные' : category) }}
+                </option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label>📊 Уровень:</label>
+            <select [(ngModel)]="selectedLevel" (change)="onLevelChange()">
+                <option *ngFor="let level of levels" [value]="level">
+                    {{ level === 'all' ? 'Все уровни' : 
+                       (level === 'beginner' ? 'Начинающий' : 
+                        level === 'intermediate' ? 'Средний' : 
+                        level === 'advanced' ? 'Продвинутый' : level) }}
+                </option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label>⚡ Сортировка:</label>
+            <select [(ngModel)]="sortBy" (change)="onSortChange()">
+                <option value="popular">По популярности</option>
+                <option value="price-asc">Цена (по возрастанию)</option>
+                <option value="price-desc">Цена (по убыванию)</option>
+                <option value="rating">По рейтингу</option>
+                <option value="students">По числу студентов</option>
+                <option value="duration">По длительности</option>
+            </select>
+        </div>
+        
+        <div class="view-toggle">
+            <button (click)="setView('grid')" [class.active]="viewMode === 'grid'">
+                📱 Сетка
+            </button>
+            <button (click)="setView('list')" [class.active]="viewMode === 'list'">
+                📋 Список
+            </button>
+        </div>
+        
+        <button class="reset-btn" (click)="resetFilters()">🔄 Сбросить фильтры</button>
+    </div>
+    
+    <app-course-stats [courses]="filteredCourses"></app-course-stats>
+    
+    <div class="no-courses" *ngIf="filteredCourses.length === 0">
+        <p>😕 По вашему запросу ничего не найдено</p>
+        <button (click)="resetFilters()">Показать все курсы</button>
+    </div>
+    
+    <div [ngSwitch]="viewMode">
+        
+        <div class="courses-grid" *ngSwitchCase="'grid'">
+            <div class="course-card" 
+                 *ngFor="let course of filteredCourses"
+                 (click)="selectCourse(course)"
+                 (mouseenter)="toggleHighlight(course.id)"
+                 (mouseleave)="toggleHighlight(course.id)"
+                 [ngStyle]="{
+                    'border-left-width': course.isPopular ? '5px' : '2px',
+                    'border-left-color': course.isPopular ? '#ff9fae' : '#ddd',
+                    'transform': activeCardId === course.id ? 'scale(1.02)' : 'scale(1)',
+                    'box-shadow': activeCardId === course.id ? '0 5px 15px rgba(255,159,174,0.3)' : '0 2px 5px rgba(0,0,0,0.1)'
+                 }">
+                
+                <div class="card-image">{{ course.image }}</div>
+                
+                <div class="card-content">
+                    <h3>{{ course.title }}</h3>
+                    
+                    <div class="badges">
+                        <span class="badge new-badge" *ngIf="course.isNew">🔥 Новинка</span>
+                        <span class="badge popular-badge" *ngIf="course.isPopular">⭐ Популярный</span>
+                        <span class="badge discount-badge" *ngIf="course.discount > 0">-{{ course.discount }}%</span>
+                    </div>
+                    
+                    <p class="description">{{ course.description }}</p>
+                    
+                    <div class="level" 
+                         [ngClass]="{
+                            'level-beginner': course.level === 'beginner',
+                            'level-intermediate': course.level === 'intermediate',
+                            'level-advanced': course.level === 'advanced'
+                         }">
+                        {{ course.level === 'beginner' ? '🌟 Начинающий' : 
+                           course.level === 'intermediate' ? '📚 Средний' : '⚡ Продвинутый' }}
+                    </div>
+                    
+                    <div class="details">
+                        <span>⏱ {{ course.duration }} ч</span>
+                        <span>📚 {{ course.modules }} модулей</span>
+                        <span>👥 {{ course.students }}</span>
+                    </div>
+                    
+                    <div class="price-rating">
+                        <span class="price" 
+                              [ngStyle]="{
+                                  'color': getPriceColor(course.price),
+                                  'font-size': course.discount > 0 ? '18px' : '24px',
+                                  'text-decoration': course.discount > 0 ? 'line-through' : 'none'
+                              }">
+                            {{ course.price }} ₽
+                        </span>
+                        <span class="discount-price" *ngIf="course.discount > 0">
+                            {{ course.price * (100 - course.discount) / 100 }} ₽
+                        </span>
+                        <span class="rating" 
+                              [ngStyle]="{'font-size': getRatingSize(course.rating)}">
+                            ⭐ {{ course.rating }}
+                        </span>
+                    </div>
+                    
+                    <div class="enrollment">
+                        <div class="progress-bar">
+                            <div class="progress-fill" 
+                                 [ngStyle]="{'width': getEnrollmentProgress(course.students) + '%'}">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="courses-list" *ngSwitchCase="'list'">
+            <div class="course-list-item" 
+                 *ngFor="let course of filteredCourses"
+                 (click)="selectCourse(course)">
+                <div class="list-image">{{ course.image }}</div>
+                <div class="list-content">
+                    <h3>{{ course.title }}</h3>
+                    <p>{{ course.description }}</p>
+                    <div class="list-details">
+                        <span>⏱ {{ course.duration }} ч</span>
+                        <span>📚 {{ course.modules }} модулей</span>
+                        <span>👥 {{ course.students }}</span>
+                        <span>⭐ {{ course.rating }}</span>
+                    </div>
+                </div>
+                <div class="list-price">
+                    <div *ngIf="course.discount > 0">
+                        <span class="old-price">{{ course.price }} ₽</span>
+                        <span class="new-price">{{ course.price * (100 - course.discount) / 100 }} ₽</span>
+                    </div>
+                    <span class="price" *ngIf="course.discount === 0">{{ course.price }} ₽</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="selected-course-details" *ngIf="selectedCourse">
+        <h3>Детали курса: {{ selectedCourse.title }}</h3>
+        <button class="close-btn" (click)="clearSelected()">✖</button>
+        
+        <div [ngSwitch]="selectedCourse.level">
+            <div *ngSwitchCase="'beginner'" class="level-info beginner-info">
+                🌟 Курс для новичков. Подходит тем, кто никогда не делал маникюр.
+            </div>
+            <div *ngSwitchCase="'intermediate'" class="level-info intermediate-info">
+                📚 Курс для тех, кто уже имеет базовые навыки и хочет их улучшить.
+            </div>
+            <div *ngSwitchCase="'advanced'" class="level-info advanced-info">
+                ⚡ Продвинутый уровень для опытных мастеров, желающих освоить сложные техники.
+            </div>
+        </div>
+        
+        <div class="course-metadata">
+            <p><strong>Категория:</strong> {{ selectedCourse.category }}</p>
+            <p><strong>Дата старта:</strong> {{ selectedCourse.startDate | date:'dd.MM.yyyy' }}</p>
+            <p><strong>Цена со скидкой:</strong> {{ selectedCourse.price * (100 - selectedCourse.discount) / 100 }} ₽</p>
+        </div>
+    </div>
+</div>

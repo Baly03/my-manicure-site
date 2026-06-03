@@ -1,0 +1,123 @@
+<div class="chat-container" 
+     [attr.data-theme]="commentTheme"
+     [class.important]="isImportant"
+     [style.backgroundColor]="isHighlighted ? '#fff3f5' : 'white'"
+     [style.fontSize.px]="fontSize">
+    
+    <h1>{{ title }}</h1>
+    <p class="date">Сегодня: {{ currentDate | date:'dd.MM.yyyy HH:mm' }}</p>
+    
+    <div class="control-panel">
+        <h3>Панель управления (демонстрация привязок)</h3>
+        
+        <div class="control-row">
+            <button (click)="toggleTheme()">Сменить тему</button>
+            <button (click)="toggleHighlight()">Подсветить фон</button>
+            <button (click)="toggleImportant()">Важный режим</button>
+        </div>
+        
+        <div class="control-row">
+            <span>Размер шрифта: {{ fontSize }}px</span>
+            <button (click)="decreaseFontSize()" [disabled]="fontSize <= 10">-</button>
+            <button (click)="increaseFontSize()">+</button>
+        </div>
+
+        <div class="control-row">
+            <label>Макс. длина комментария: </label>
+            <input type="number" 
+                   [value]="commentMaxLength" 
+                   [attr.max]="500"
+                   [attr.min]="10"
+                   (input)="commentMaxLength = $any($event.target).value">
+            <span>(сейчас {{ commentMaxLength }} символов)</span>
+        </div>
+
+        <div class="status-bar" 
+             [attr.data-important]="isImportant"
+             [class.active]="totalComments > 0">
+            Статус: {{ isImportant ? 'Важный режим включен' : 'Обычный режим' }}
+        </div>
+    </div>
+
+    <div class="stats">
+        <p>Всего комментариев: {{ totalComments }}</p>
+        <p>Закреплено: {{ pinnedCommentsCount }}</p>
+        <p>Автор: {{ userName }}</p>
+    </div>
+
+    <div class="comment-form">
+        <h3>Добавить комментарий</h3>
+
+        <div class="form-group">
+            <label>Ваше имя:</label>
+            <input [(ngModel)]="userName" 
+                   [placeholder]="'Введите имя'"
+                   (input)="submitButtonDisabled = false">
+        </div>
+
+        <div class="form-group">
+            <label>Комментарий:</label>
+            <textarea [(ngModel)]="newComment"
+                      [placeholder]="commentPlaceholder"
+                      [maxlength]="commentMaxLength"
+                      rows="3"></textarea>
+            <small>Осталось {{ commentMaxLength - newComment.length }} символов</small>
+        </div>
+
+        <button (click)="addComment()" 
+                [disabled]="!newComment.trim() || submitButtonDisabled"
+                [style.background]="!newComment.trim() ? '#ccc' : customColor">
+            Отправить комментарий
+        </button>
+    </div>
+
+    <div class="comments-list">
+        <h3>Комментарии:</h3>
+
+        <div *ngFor="let comment of comments" 
+             class="comment-item"
+             [class.pinned]="comment.isPinned"
+             [class.highlighted]="isHighlighted"
+             [style.border-left-color]="comment.isPinned ? '#ff9fae' : '#ddd'"
+             [attr.data-comment-id]="comment.id"
+             (mouseenter)="onMouseEnter(comment.id)"
+             (mouseleave)="onMouseLeave(comment.id)">
+
+            <div class="comment-header">
+                <strong>{{ comment.author }}</strong>
+                <span class="comment-date">{{ comment.date | date:'dd.MM.yyyy HH:mm' }}</span>
+            </div>
+
+            <p class="comment-text">{{ comment.text }}</p>
+
+            <div class="comment-actions">
+                <button (click)="likeComment(comment.id)" 
+                        [style.background]="'transparent'"
+                        [style.color]="'#ff9fae'">
+                    ❤️ {{ comment.likes }}
+                </button>
+                
+                <button (click)="togglePin(comment.id)"
+                        [class.active]="comment.isPinned"
+                        [style.fontWeight]="comment.isPinned ? 'bold' : 'normal'">
+                    📌 {{ comment.isPinned ? 'Открепить' : 'Закрепить' }}
+                </button>
+                
+                <button (click)="deleteComment(comment.id, $event)"
+                        [style.color]="'#ff4444'">
+                    ✖ Удалить
+                </button>
+            </div>
+        </div>
+
+        <div *ngIf="comments.length === 0" class="no-comments">
+            {{ 'Пока нет комментариев. Будьте первым! 👆' }}
+        </div>
+    </div>
+
+    <div class="aria-demo" 
+         [attr.aria-label]="'Чат комментариев, всего комментариев: ' + totalComments"
+         [attr.aria-live]="'polite'">
+        <small>Для скринридеров: всего комментариев {{ totalComments }}</small>
+    </div>
+</div>

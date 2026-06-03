@@ -1,0 +1,151 @@
+<div class="forms-container">
+    <h1>📋 Работа с формами в Angular</h1>
+    <p class="subtitle">Лабораторная работа №7 — Реактивная и Template-driven формы</p>
+    
+    <div class="forms-grid">
+        
+        <!-- ========== 1. РЕАКТИВНАЯ ФОРМА АВТОРИЗАЦИИ ========== -->
+        <div class="form-card">
+            <h2>🔐 Реактивная форма авторизации</h2>
+            <p class="form-description">Форма с использованием ReactiveFormsModule</p>
+            
+            <div class="success-message" *ngIf="isLoggedIn">
+                ✅ Успешный вход! Добро пожаловать, {{ currentUser }}
+                <button (click)="onLogout()" class="logout-btn">Выйти</button>
+            </div>
+            
+            <form [formGroup]="loginForm" (ngSubmit)="onLoginSubmit()" *ngIf="!isLoggedIn">
+                
+                <div class="form-group">
+                    <label for="email">📧 Email *</label>
+                    <input type="email" id="email" formControlName="email" class="form-control" placeholder="example@mail.ru">
+                    
+                    <div class="error-messages" *ngIf="loginEmail?.invalid && loginSubmitted">
+                        <span *ngIf="loginEmail?.errors?.['required']">❌ Email обязателен для заполнения</span>
+                        <span *ngIf="loginEmail?.errors?.['email']">❌ Введите корректный email (example@mail.ru)</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">🔒 Пароль *</label>
+                    <input type="password" id="password" formControlName="password" class="form-control" placeholder="••••••">
+                    
+                    <div class="error-messages" *ngIf="loginPassword?.invalid && loginSubmitted">
+                        <span *ngIf="loginPassword?.errors?.['required']">❌ Пароль обязателен</span>
+                        <span *ngIf="loginPassword?.errors?.['minlength']">❌ Пароль должен быть не менее 6 символов</span>
+                        <span *ngIf="loginPassword?.errors?.['maxlength']">❌ Пароль не должен превышать 20 символов</span>
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn">🚀 Войти</button>
+            </form>
+            
+            <div class="form-status">
+                <p><strong>Статус формы:</strong> {{ loginForm.valid ? '✅ Валидна' : '❌ Невалидна' }}</p>
+                <p><strong>Значения формы:</strong></p>
+                <pre>{{ loginForm.value | json }}</pre>
+            </div>
+        </div>
+        
+        <!-- ========== 2. TEMPLATE-DRIVEN ФОРМА РЕГИСТРАЦИИ ========== -->
+        <div class="form-card">
+            <h2>📝 Template-driven форма регистрации</h2>
+            <p class="form-description">Форма с использованием FormsModule</p>
+            
+            <div class="success-message" *ngIf="registrationSuccess">
+                ✅ Регистрация успешно завершена!
+            </div>
+            
+            <form #regForm="ngForm" (ngSubmit)="onRegistrationSubmit(regForm)" *ngIf="!registrationSuccess">
+                
+                <div class="form-group">
+                    <label for="fullName">👤 ФИО *</label>
+                    <input type="text" id="fullName" name="fullName" [(ngModel)]="registrationModel.fullName" #fullName="ngModel" required minlength="3" maxlength="50" class="form-control" placeholder="Иванова Анна Петровна">
+                    
+                    <div class="error-messages" *ngIf="fullName.invalid && registrationSubmitted">
+                        <span *ngIf="fullName.errors?.['required']">❌ ФИО обязательно для заполнения</span>
+                        <span *ngIf="fullName.errors?.['minlength']">❌ ФИО должно содержать не менее 3 символов</span>
+                        <span *ngIf="fullName.errors?.['maxlength']">❌ ФИО не должно превышать 50 символов</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="regEmail">📧 Email *</label>
+                    <input type="email" id="regEmail" name="regEmail" [(ngModel)]="registrationModel.email" #regEmail="ngModel" required email class="form-control" placeholder="example@mail.ru">
+                    
+                    <div class="error-messages" *ngIf="regEmail.invalid && registrationSubmitted">
+                        <span *ngIf="regEmail.errors?.['required']">❌ Email обязателен</span>
+                        <span *ngIf="regEmail.errors?.['email']">❌ Введите корректный email</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="phone">📞 Телефон *</label>
+                    <input type="tel" id="phone" name="phone" [(ngModel)]="registrationModel.phone" #phone="ngModel" required class="form-control" placeholder="+7 999 123-45-67">
+                    
+                    <div class="error-messages" *ngIf="registrationSubmitted">
+                        <span *ngIf="!registrationModel.phone">❌ Телефон обязателен</span>
+                        <span *ngIf="registrationModel.phone && !validatePhone(registrationModel.phone)">❌ Введите корректный номер телефона</span>
+                    </div>
+                    <small class="hint">Формат: +7 999 123-45-67 или 89123456789</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="birthDate">📅 Дата рождения</label>
+                    <input type="date" id="birthDate" name="birthDate" [(ngModel)]="registrationModel.birthDate" class="form-control">
+                </div>
+                
+                <div class="form-group">
+                    <label for="age">🔢 Возраст</label>
+                    <input type="number" id="age" name="age" [(ngModel)]="registrationModel.age" #age="ngModel" min="14" max="100" class="form-control">
+                    
+                    <div class="error-messages" *ngIf="age.invalid && age.touched">
+                        <span *ngIf="age.errors?.['min']">❌ Минимальный возраст — 14 лет</span>
+                        <span *ngIf="age.errors?.['max']">❌ Максимальный возраст — 100 лет</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="regPassword">🔒 Пароль *</label>
+                    <input type="password" id="regPassword" name="regPassword" [(ngModel)]="registrationModel.password" #regPassword="ngModel" required minlength="6" maxlength="20" class="form-control">
+                    
+                    <div class="error-messages" *ngIf="regPassword.invalid && registrationSubmitted">
+                        <span *ngIf="regPassword.errors?.['required']">❌ Пароль обязателен</span>
+                        <span *ngIf="regPassword.errors?.['minlength']">❌ Пароль должен быть не менее 6 символов</span>
+                        <span *ngIf="regPassword.errors?.['maxlength']">❌ Пароль не должен превышать 20 символов</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirmPassword">🔒 Подтверждение пароля *</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" [(ngModel)]="registrationModel.confirmPassword" #confirmPassword="ngModel" required class="form-control">
+                    
+                    <div class="error-messages" *ngIf="registrationSubmitted">
+                        <span *ngIf="!registrationModel.confirmPassword">❌ Подтверждение пароля обязательно</span>
+                        <span *ngIf="registrationModel.password !== registrationModel.confirmPassword && registrationModel.confirmPassword">❌ Пароли не совпадают</span>
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn">📝 Зарегистрироваться</button>
+            </form>
+            
+            <div class="form-status">
+                <p><strong>Статус формы:</strong> Проверьте правильность заполнения полей</p>
+                <p><strong>Значения формы:</strong></p>
+                <pre>{{ registrationModel | json }}</pre>
+            </div>
+        </div>
+    </div>
+    
+    <div class="instructions">
+        <h3>📖 Инструкция по тестированию валидации:</h3>
+        <ul>
+            <li><strong>Реактивная форма:</strong> Введите email и пароль (минимум 6 символов)</li>
+            <li><strong>Template-driven форма:</strong> Заполните все обязательные поля</li>
+            <li><strong>Email валидация:</strong> Формат должен быть example@mail.ru</li>
+            <li><strong>Телефон:</strong> Можно вводить в формате +7 999 123-45-67 или 89123456789</li>
+            <li><strong>Пароль:</strong> Минимум 6 символов, максимум 20</li>
+            <li><strong>Возраст:</strong> От 14 до 100 лет</li>
+        </ul>
+    </div>
+</div>

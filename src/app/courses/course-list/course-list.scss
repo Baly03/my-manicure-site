@@ -1,0 +1,51 @@
+.course-list-container {
+  margin: 20px 0;
+  
+  .list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    
+    h2 {
+      margin: 0;
+      color: #333;
+    }
+    
+    .view-toggle {
+      display: flex;
+      gap: 5px;
+      
+      button {
+        padding: 5px 10px;
+        border: 1px solid #ff9fae;
+        background: white;
+        color: #ff9fae;
+        border-radius: 5px;
+        cursor: pointer;
+        
+        &.active {
+          background: #ff9fae;
+          color: white;
+        }
+      }
+    }
+  }
+  
+  .list-content {
+    &.grid-view {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+  }
+  
+  .content-children-info {
+    margin-top: 20px;
+    padding: 10px;
+    background: #f0f0f0;
+    border-radius: 5px;
+    text-align: center;
+    color: #666;
+  }
+}

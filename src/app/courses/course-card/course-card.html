@@ -1,0 +1,64 @@
+<div class="course-card" 
+     [class.highlighted]="isHighlighted"
+     [style.border-left-color]="course.isPopular ? '#ff9fae' : '#ddd'"
+     (click)="onCardClick()">
+  
+  <div class="card-image">{{ course.image }}</div>
+  
+  <div class="card-content">
+    <h3>{{ course.title }}</h3>
+
+    <div class="badges-container">
+      <app-course-badge *ngIf="course.isNew" 
+                        type="new"
+                        (click)="onBadgeClick('new')">
+      </app-course-badge>
+      
+      <app-course-badge *ngIf="course.isPopular" 
+                        type="popular"
+                        (click)="onBadgeClick('popular')">
+      </app-course-badge>
+      
+      <app-course-badge *ngIf="course.discount > 0" 
+                        type="discount" 
+                        [value]="course.discount"
+                        (click)="onBadgeClick('discount')">
+      </app-course-badge>
+    </div>
+    
+    <p class="description">{{ course.description }}</p>
+    
+    <div class="details">
+      <span>⏱ {{ course.duration }} ч</span>
+      <span>📚 {{ course.modules }} модулей</span>
+      <span>👥 {{ course.students }}</span>
+    </div>
+    
+    <div class="level" [ngClass]="'level-' + course.level">
+      {{ course.level === 'beginner' ? '🌟 Начинающий' : 
+         course.level === 'intermediate' ? '📚 Средний' : '⚡ Продвинутый' }}
+    </div>
+    
+    <div class="price-section">
+      <span class="price" 
+            [class.with-discount]="course.discount > 0"
+            [style.color]="course.discount > 0 ? '#999' : '#ff9fae'">
+        {{ formatPrice(course.price) }}
+      </span>
+      
+      <span class="discount-price" *ngIf="course.discount > 0">
+        {{ formatPrice(course.price * (100 - course.discount) / 100) }}
+      </span>
+    </div>
+
+    <div class="card-actions" *ngIf="actionsTemplate">
+      <ng-container *ngTemplateOutlet="actionsTemplate; context: { $implicit: course }">
+      </ng-container>
+    </div>
+  </div>
+</div>
+
+<div class="card-footer" *ngIf="footerTemplate">
+  <ng-container *ngTemplateOutlet="footerTemplate; context: { $implicit: course }">
+  </ng-container>
+</div>

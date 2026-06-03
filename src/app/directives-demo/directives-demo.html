@@ -1,0 +1,95 @@
+<div class="directives-container">
+    <h1>Собственные директивы Angular</h1>
+    <p class="subtitle">Атрибутная директива appHighlight</p>
+    
+    <!-- Демонстрация атрибутной директивы -->
+    <div class="highlight-demo">
+        <div class="demo-card" appHighlight>
+            <h3>Стандартная подсветка</h3>
+            <p>Наведи на меня — фон станет розовым</p>
+        </div>
+        
+        <div class="demo-card" appHighlight highlightColor="#c8e6c9" tooltipText="Зелёная подсветка">
+            <h3>Кастомный цвет</h3>
+            <p>Наведи на меня — фон станет зелёным</p>
+        </div>
+        
+        <div class="demo-card" appHighlight highlightColor="#fff3c4" tooltipText="Жёлтая подсветка">
+            <h3>Другой цвет</h3>
+            <p>Наведи на меня — фон станет жёлтым</p>
+        </div>
+    </div>
+    
+    <h2>Структурные директивы appFreeOnly и appPaidOnly</h2>
+    
+    <!-- Кнопки фильтрации -->
+    <div class="filter-buttons">
+        <button (click)="setFilter('all')" [class.active]="filterType === 'all'">
+            Все курсы ({{ allCourses.length }})
+        </button>
+        <button (click)="setFilter('free')" [class.active]="filterType === 'free'">
+            Бесплатные ({{ freeCourses.length }})
+        </button>
+        <button (click)="setFilter('paid')" [class.active]="filterType === 'paid'">
+            Платные ({{ paidCourses.length }})
+        </button>
+    </div>
+    
+    <!-- Все курсы -->
+    <div *ngIf="filterType === 'all'" class="courses-list">
+        <h3>Все курсы</h3>
+        <div class="course-grid">
+            <div *ngFor="let course of allCourses" class="course-card" appHighlight>
+                <div class="course-icon">{{ course.image }}</div>
+                <div class="course-info">
+                    <h4>{{ course.title }}</h4>
+                    <p>{{ course.description | slice:0:80 }}...</p>
+                    <div class="course-meta">
+                        <span>{{ course.duration }} ч</span>
+                        <span [class.free]="course.price === 0">
+                            {{ course.price === 0 ? 'Бесплатно' : (course.price | currency:'RUB':'symbol-narrow') }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Только бесплатные курсы (через директиву appFreeOnly) -->
+    <div *ngIf="filterType === 'free'" class="courses-list">
+        <h3>Только бесплатные курсы (директива appFreeOnly)</h3>
+        <div class="course-grid">
+            <ng-template [ngFor]="[1]" let-i>
+                <div *appFreeOnly="allCourses" class="course-card free-card" appHighlight>
+                    <div class="course-icon">{{ allCourses[0]?.image }}</div>
+                    <div class="course-info">
+                        <h4>{{ allCourses[0]?.title }}</h4>
+                        <p>{{ allCourses[0]?.description | slice:0:80 }}...</p>
+                        <div class="course-meta">
+                            <span>Бесплатно</span>
+                        </div>
+                    </div>
+                </div>
+            </ng-template>
+        </div>
+    </div>
+    
+    <!-- Только платные курсы (через директиву appPaidOnly) -->
+    <div *ngIf="filterType === 'paid'" class="courses-list">
+        <h3>Только платные курсы (директива appPaidOnly)</h3>
+        <div class="course-grid">
+            <ng-template [ngFor]="[1]" let-i>
+                <div *appPaidOnly="allCourses" class="course-card paid-card" appHighlight>
+                    <div class="course-icon">{{ allCourses[0]?.image }}</div>
+                    <div class="course-info">
+                        <h4>{{ allCourses[0]?.title }}</h4>
+                        <p>{{ allCourses[0]?.description | slice:0:80 }}...</p>
+                        <div class="course-meta">
+                            <span>{{ allCourses[0]?.price | currency:'RUB':'symbol-narrow' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </ng-template>
+        </div>
+    </div>
+</div>

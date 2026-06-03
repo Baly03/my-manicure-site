@@ -1,0 +1,29 @@
+<div #statsContainer class="stats-container" style="opacity: 0; transition: opacity 0.5s;">
+  <h3>Статистика курсов</h3>
+  
+  <div class="stats-grid">
+    <div class="stat-item">
+      <span class="stat-label">Всего курсов:</span>
+      <span #totalCourses class="stat-value">{{ stats.total }}</span>
+    </div>
+    
+    <div class="stat-item">
+      <span class="stat-label">Средняя цена:</span>
+      <span #averagePrice class="stat-value">{{ stats.averagePrice | number }} ₽</span>
+    </div>
+    
+    <div class="stat-item">
+      <span class="stat-label">Всего студентов:</span>
+      <span class="stat-value">{{ stats.totalStudents | number }}</span>
+    </div>
+    
+    <div class="stat-item">
+      <span class="stat-label">Популярный курс:</span>
+      <span class="stat-value">{{ stats.mostPopular }}</span>
+    </div>
+  </div>
+
+  <div #updateButtonContainer class="update-button">
+    <button (click)="calculateStats()">🔄 Обновить статистику</button>
+  </div>
+</div>

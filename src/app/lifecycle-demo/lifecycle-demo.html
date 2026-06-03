@@ -1,0 +1,105 @@
+<div class="lifecycle-demo">
+  <h1>Демонстрация жизненного цикла Angular</h1>
+  
+  <div class="explanation">
+    <p>Angular вызывает методы жизненного цикла в следующем порядке:</p>
+    <ol class="lifecycle-list">
+      <li style="color: #ff9fae">1. 🔧 <strong>constructor</strong> - создание компонента</li>
+      <li style="color: #4CAF50">2. 🌱 <strong>ngOnInit</strong> - инициализация компонента</li>
+      <li style="color: #FF9800">3. 🔄 <strong>ngOnChanges</strong> - изменение входных параметров</li>
+      <li style="color: #9C27B0">4. 🔍 <strong>ngDoCheck</strong> - проверка изменений</li>
+      <li style="color: #2196F3">5. 📦 <strong>ngAfterContentInit</strong> - инициализация контента</li>
+      <li style="color: #00BCD4">6. 📋 <strong>ngAfterContentChecked</strong> - проверка контента</li>
+      <li style="color: #673AB7">7. 👁️ <strong>ngAfterViewInit</strong> - инициализация представления</li>
+      <li style="color: #3F51B5">8. ✅ <strong>ngAfterViewChecked</strong> - проверка представления</li>
+    </ol>
+  </div>
+
+  <div class="demo-section">
+    <h2>📥 @Input параметры (для ngOnChanges)</h2>
+    <div class="input-group">
+      <div class="input-item">
+        <label>demoValue (текст):</label>
+        <input type="text" [(ngModel)]="demoValue" placeholder="Измените текст">
+        <small>Текущее значение: "{{ demoValue }}"</small>
+      </div>
+      
+      <div class="input-item">
+        <label>counter (число):</label>
+        <div class="counter-control">
+          <span class="counter-value">{{ counter }}</span>
+          <button (click)="incrementCounter()">➕ Увеличить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>✏️ Ручные изменения (для ngDoCheck)</h2>
+    <div class="input-group">
+      <div class="input-item">
+        <label>componentData:</label>
+        <div class="data-display">
+          <span class="data-value">{{ componentData }}</span>
+          <button (click)="updateData()">🔄 Обновить данные</button>
+        </div>
+        <small>Изменение этого поля вызовет ngDoCheck</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="demo-section">
+    <h2>👁️ ViewChild (для ngAfterViewInit)</h2>
+    <div #demoParagraph class="viewchild-demo">
+      Этот элемент доступен через ViewChild после ngAfterViewInit
+    </div>
+    <div #viewChildElement class="viewchild-highlight">
+      Цвет фона этого элемента будет изменен в ngAfterViewInit
+    </div>
+    <small>ViewChild становится доступным только после ngAfterViewInit</small>
+  </div>
+
+  <div class="demo-section">
+    <h2>📦 ContentChild (для ngAfterContentInit)</h2>
+    <div class="content-demo">
+        <div #contentChildElement class="contentchild-demo">
+        <p>Этот элемент доступен через ContentChild после ngAfterContentInit</p>
+        <p class="note">* ContentChild используется с ng-content, поэтому мы эмулируем его здесь</p>
+      </div>
+    </div>
+    <small>ContentChild становится доступным только после ngAfterContentInit</small>
+  </div>
+
+  <div class="log-section">
+    <div class="log-header">
+      <h2>📋 Лог вызовов методов</h2>
+      <button class="clear-btn" (click)="clearLog()">🧹 Очистить лог</button>
+    </div>
+    
+    <div class="log-container">
+      <div *ngIf="changesLog.length === 0" class="empty-log">
+        Лог пуст. Совершите действия для вызова методов жизненного цикла.
+      </div>
+      
+      <div *ngFor="let log of changesLog; let i = index" 
+           class="log-entry"
+           [style.border-left-color]="getMethodColor(getMethodName(log))">
+        {{ log }}
+      </div>
+    </div>
+    
+    <div class="log-instructions">
+      <p><strong>Инструкция:</strong></p>
+      <ul>
+        <li>🔧 <strong>Конструктор</strong> - вызывается при создании компонента</li>
+        <li>🌱 <strong>ngOnInit</strong> - один раз после установки входных свойств</li>
+        <li>🔄 <strong>ngOnChanges</strong> - при изменении demoValue или counter</li>
+        <li>🔍 <strong>ngDoCheck</strong> - при каждом изменении (при любом действии)</li>
+        <li>📦 <strong>ngAfterContentInit</strong> - один раз после загрузки контента</li>
+        <li>📋 <strong>ngAfterContentChecked</strong> - после каждой проверки контента</li>
+        <li>👁️ <strong>ngAfterViewInit</strong> - один раз после загрузки представления</li>
+        <li>✅ <strong>ngAfterViewChecked</strong> - после каждой проверки представления</li>
+      </ul>
+    </div>
+  </div>
+</div>

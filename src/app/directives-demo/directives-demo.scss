@@ -1,0 +1,120 @@
+.directives-container {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 20px;
+    
+    h1 {
+        color: #ff9fae;
+        text-align: center;
+    }
+    
+    .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 20px;
+    }
+}
+
+.highlight-demo {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+    
+    .demo-card {
+        flex: 1;
+        padding: 20px;
+        background: #f9f9f9;
+        border-radius: 10px;
+        border: 1px solid #ddd;
+        transition: all 0.3s;
+        cursor: pointer;
+        
+        h3 {
+            margin-top: 0;
+        }
+    }
+}
+
+.filter-buttons {
+    display: flex;
+    gap: 15px;
+    margin: 20px 0;
+    
+    button {
+        padding: 10px 20px;
+        background: #f0f0f0;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        
+        &.active {
+            background: #ff9fae;
+            color: white;
+        }
+        
+        &:hover {
+            background: #d47b8a;
+            color: white;
+        }
+    }
+}
+
+.course-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+.course-card {
+    display: flex;
+    gap: 15px;
+    padding: 15px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: all 0.3s;
+    
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    }
+    
+    .course-icon {
+        font-size: 48px;
+    }
+    
+    .course-info {
+        flex: 1;
+        
+        h4 {
+            margin: 0 0 8px 0;
+        }
+        
+        p {
+            color: #666;
+            font-size: 13px;
+            margin: 0 0 10px 0;
+        }
+        
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            
+            .free {
+                color: #4caf50;
+                font-weight: bold;
+            }
+        }
+    }
+}
+
+.free-card {
+    background: linear-gradient(135deg, #fff, #e8f5e9);
+    border-left: 4px solid #4caf50;
+}
+
+.paid-card {
+    background: linear-gradient(135deg, #fff, #fff3f5);
+    border-left: 4px solid #ff9fae;
+}
